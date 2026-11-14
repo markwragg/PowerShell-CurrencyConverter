@@ -107,7 +107,7 @@ PrivateData = @{
         # IconUri = ''
 
         # ReleaseNotes of this module
-        ReleaseNotes = 'https://github.com/markwragg/PowerShell-CurrencyConverter/blob/main/README.md'
+        ReleaseNotes = 'https://github.com/markwragg/PowerShell-CurrencyConverter/blob/main/CHANGELOG.md'
 
         # Prerelease string of this module
         # Prerelease = ''
