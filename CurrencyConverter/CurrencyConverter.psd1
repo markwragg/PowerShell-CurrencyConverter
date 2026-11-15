@@ -104,7 +104,7 @@ PrivateData = @{
         ProjectUri = 'https://github.com/markwragg/PowerShell-CurrencyConverter'
 
         # A URL to an icon representing this module.
-        IconUri = 'https://raw.githubusercontent.com/markwragg/PowerShell-CurrencyConverter/master/currencyconverter-logo.png'
+        IconUri = 'https://raw.githubusercontent.com/markwragg/PowerShell-CurrencyConverter/main/currencyconverter-logo.png'
 
         # ReleaseNotes of this module
         ReleaseNotes = 'https://github.com/markwragg/PowerShell-CurrencyConverter/blob/main/CHANGELOG.md'
