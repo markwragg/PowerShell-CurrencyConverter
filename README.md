@@ -1,5 +1,7 @@
 # PowerShell Currency Converter
 
+[<img src="currencyconverter-logo.png" align="right" width="100">](https://www.powershellgallery.com/packages/currencyconverter)
+
 [![Build Status](https://github.com/markwragg/PowerShell-CurrencyConverter/actions/workflows/build.yml/badge.svg)](https://github.com/markwragg/PowerShell-CurrencyConverter/actions/workflows/build.yml)
 ![coverage](https://img.shields.io/badge/coverage-93%25-brightgreen.svg)
 [![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/currencyconverter?label=PS%20Gallery)](https://www.powershellgallery.com/packages/currencyconverter)

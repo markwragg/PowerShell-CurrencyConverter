@@ -98,13 +98,13 @@ PrivateData = @{
         Tags = 'Currency','Conversion','Finance','ExchangeRate','Crypto'
 
         # A URL to the license for this module.
-        # LicenseUri = ''
+        LicenseUri = 'https://github.com/markwragg/PowerShell-CurrencyConverter/blob/main/LICENSE'
 
         # A URL to the main website for this project.
         ProjectUri = 'https://github.com/markwragg/PowerShell-CurrencyConverter'
 
         # A URL to an icon representing this module.
-        # IconUri = ''
+        IconUri = 'https://raw.githubusercontent.com/markwragg/PowerShell-CurrencyConverter/master/currencyconverter-logo.png'
 
         # ReleaseNotes of this module
         ReleaseNotes = 'https://github.com/markwragg/PowerShell-CurrencyConverter/blob/main/CHANGELOG.md'
