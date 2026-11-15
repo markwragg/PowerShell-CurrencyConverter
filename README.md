@@ -9,8 +9,6 @@
 
 A PowerShell module to provide currency conversion tools by wrapping the currency conversion APIs provided by [ExchangeRate-API](https://www.exchangerate-api.com/) and (for Crypto currencies) [CoinBase](https://api.coinbase.com/v2).
 
-![PowerShell CurrencyConverter](/Media/powershell-currencyconverter.jpeg)
-
 > [!IMPORTANT]
 > No registration / API keys are required to use these APIs, but the currency rates from ExchangeRate-API are refreshed once a day and rate limiting may occur if you make too many requests.
 > The module caches the results for a currency via ExchangeRate-API to disk, so that the API only needs to be queried once a day for a specified currency. You can also cache crypto currency requests
