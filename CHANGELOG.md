@@ -1,6 +1,6 @@
 # Change Log
 
-## !Deploy 1.2.0
+## [1.2.0] - 2026-12-22
 
 * Fixed `Format-Currency -ConvertTo` returning the original value, or zero, formatted as the destination currency when the conversion failed. It now returns only the error.
 * Fixed `Format-Currency -ConvertTo` being unable to convert from a crypto currency to a non-crypto currency.
