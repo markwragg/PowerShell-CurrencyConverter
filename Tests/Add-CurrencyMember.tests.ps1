@@ -6,10 +6,18 @@ Describe 'Add-CurrencyMember' {
         . $PSScriptRoot/../CurrencyConverter/Public/Convert-CryptoCurrency.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/ConvertFrom-UnixTime.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyDefaultValue.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyCachePath.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Read-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Write-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-FiatRateData.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CryptoRateData.ps1
 
         # Pretend no defaults are saved, so these tests aren't affected by real preferences saved on the
         # machine running them (Get-CurrencyDefaultValue would otherwise read $HOME/.currencyconverter).
         Mock Get-CurrencyDefaultValue { $Value }
+
+        # Keep the cache out of the real user profile.
+        Mock Get-CurrencyCachePath { Join-Path $TestDrive "cache/$Name.json" }
     }
 
     Context 'Converting a fiat currency property' {

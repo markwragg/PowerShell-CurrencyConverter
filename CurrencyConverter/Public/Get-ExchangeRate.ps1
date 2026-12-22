@@ -113,46 +113,8 @@ function Get-ExchangeRate {
             return
         }
 
-        if ($Date) {
-            $DateStamp = $Date.ToString('yyyy-MM-dd')
-            $Cached = Join-Path $PSScriptRoot "${Currency}_${DateStamp}v6.json"
-            $APIUrl = "https://v6.exchangerate-api.com/v6/${APIKey}/history/${Currency}/$($Date.Year)/$($Date.Month)/$($Date.Day)"
-            $RateStr = 'conversion_rates'
-        }
-        elseif ($APIKey) {
-            $Cached = Join-Path $PSScriptRoot "${Currency}v6.json"
-            $APIUrl = "https://v6.exchangerate-api.com/v6/${APIKey}/latest/${Currency}"
-            $RateStr = 'conversion_rates'
-        }
-        else {
-            $Cached = Join-Path $PSScriptRoot "${Currency}.json"
-            $APIUrl = "https://open.er-api.com/v6/latest/${Currency}"
-            $RateStr = 'rates'
-        }
-
-        $isCached = Test-Path $Cached
-
-        if ($isCached) {
-            $ExchangeRates = Get-Content $Cached | ConvertFrom-Json
-        }
-
-        # Historical rates for a given date never change, so once cached they don't need to be refreshed.
-        $NeedsRefresh = if ($Date) {
-            -not $isCached
-        }
-        else {
-            -not $isCached -or ((Get-Date) -gt ($ExchangeRates.time_next_update_unix | ConvertFrom-UnixTime))
-        }
-
-        if ($NeedsRefresh) {
-            try {
-                $ExchangeRates = Invoke-RestMethod $APIUrl -ErrorAction Stop
-                $ExchangeRates | ConvertTo-Json | Out-File $Cached -Force
-            }
-            catch {
-                Write-Error $_
-            }
-        }
+        $ExchangeRates = Get-FiatRateData -Currency $Currency -APIKey $APIKey -Date $Date
+        $RateStr = if ($APIKey) { 'conversion_rates' } else { 'rates' }
 
         if ($ExchangeRates) {
 

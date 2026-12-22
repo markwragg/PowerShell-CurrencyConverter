@@ -1,14 +1,14 @@
 function ConvertFrom-UnixTime {
     <#
     .SYNOPSIS
-        Converts a unix timestamp to a datetime object.
+        Converts a unix timestamp to a (UTC) datetime object.
     #>
     param(
         [parameter(ValueFromPipeline, Mandatory)]
         $UnixTime
     )
     begin {
-        [datetime]$Origin = '1970-01-01 00:00:00'
+        $Origin = New-Object DateTime 1970, 1, 1, 0, 0, 0, ([DateTimeKind]::Utc)
     }
     process {
         $Origin.AddSeconds($UnixTime)

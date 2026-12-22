@@ -21,4 +21,14 @@ Describe 'ConvertFrom-UnixTime' {
             $result | Should -BeOfType [datetime]
         }
     }
+
+    Context 'Time zone' {
+
+        It 'Returns the date/time in UTC' {
+
+            $result = ConvertFrom-UnixTime -UnixTime 1707261531
+            $result.Kind | Should -Be 'Utc'
+            $result.ToString('yyyy-MM-dd HH:mm:ss') | Should -Be '2024-02-06 23:18:51'
+        }
+    }
 }

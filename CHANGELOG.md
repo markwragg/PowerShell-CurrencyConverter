@@ -1,5 +1,15 @@
 # Change Log
 
+## [Unreleased]
+
+* Fixed `Format-Currency -ConvertTo` returning the original value, or zero, formatted as the destination currency when the conversion failed. It now returns only the error.
+* Fixed `Format-Currency -ConvertTo` being unable to convert from a crypto currency to a non-crypto currency.
+* Fixed `Watch-ExchangeRate` comparing crypto currency rates to thresholds as text, which could trigger incorrectly. `Get-CryptoExchangeRate -To` now returns a number instead of a string.
+* Fixed `Get-ExchangeRate` and `Get-CryptoExchangeRate` returning the previous currency's rates when retrieving a currency from the pipeline failed.
+* Fixed cached rates expiring at the wrong time for users outside of UTC.
+* `Convert-CryptoCurrency` and `Get-CryptoExchangeRate` now accept all of the non-crypto currencies that the CoinBase API supports, rather than only USD, EUR and GBP.
+* Exchange rates are now cached under `~/.currencyconverter/cache` instead of the module's folder, so that caching works when that folder isn't writable. If rates can't be cached, a warning is now returned instead of an error.
+
 ## [1.1.0] - 2026-10-26
 
 * Added `ConvertTo-CurrencyTable` cmdlet, to convert a value to several currencies at once and return the results as a single object.
