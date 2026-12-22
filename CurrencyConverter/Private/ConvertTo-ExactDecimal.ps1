@@ -32,5 +32,13 @@ function ConvertTo-ExactDecimal {
     }
 
     $Culture = [cultureinfo]::InvariantCulture
-    [decimal]::Parse($Double.ToString($Format, $Culture), [System.Globalization.NumberStyles]::Float, $Culture)
+    $Result = [decimal]::Parse($Double.ToString($Format, $Culture), [System.Globalization.NumberStyles]::Float, $Culture)
+
+    # Before .NET 11 any short decimal matches its double above, so return the original if it had no extra
+    # digits. This keeps any trailing zeros, such as 1.10.
+    if ($Number -is [decimal] -and $Result -eq $Number) {
+        return $Number
+    }
+
+    $Result
 }
