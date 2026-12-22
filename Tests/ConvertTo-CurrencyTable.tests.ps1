@@ -5,6 +5,7 @@ Describe 'ConvertTo-CurrencyTable' {
         . $PSScriptRoot/../CurrencyConverter/Public/Convert-Currency.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/ConvertFrom-UnixTime.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyDefaultValue.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/ConvertTo-ExactDecimal.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyCachePath.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Read-RateCache.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Write-RateCache.ps1

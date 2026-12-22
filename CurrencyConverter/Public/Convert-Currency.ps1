@@ -90,6 +90,8 @@
     )
 
     process {
+        $Value = ConvertTo-ExactDecimal $Value
+
         if (-not $From -or -not $To) {
             Write-Error "A -From and -To currency are required. Specify them explicitly, or save defaults with Set-CurrencyDefault."
             return
@@ -108,7 +110,7 @@
             $RateStr = if ($APIKey) { 'conversion_rates' } else { 'rates' }
 
             if ($ExchangeRates.$RateStr.$To) {
-                $Value * $ExchangeRates.$RateStr.$To | Add-Member -NotePropertyName Currency -NotePropertyValue $To -PassThru
+                $Value * (ConvertTo-ExactDecimal $ExchangeRates.$RateStr.$To) | Add-Member -NotePropertyName Currency -NotePropertyValue $To -PassThru
             }
             else {
                 Write-Error "Could not convert currency."

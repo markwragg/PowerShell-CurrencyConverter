@@ -74,6 +74,8 @@
     )
 
     process {
+        $Value = ConvertTo-ExactDecimal $Value
+
         if (-not $From -or -not $To) {
             Write-Error "A -From and -To currency are required. Specify them explicitly, or save defaults with Set-CurrencyDefault."
             return
@@ -86,7 +88,7 @@
             $ExchangeRates = Get-CryptoRateData -Currency $From -CacheSeconds $CacheSeconds
 
             if ($ExchangeRates.rates.$To) {
-                $Value * $ExchangeRates.rates.$To | Add-Member -NotePropertyName Currency -NotePropertyValue $To -PassThru
+                $Value * (ConvertTo-ExactDecimal $ExchangeRates.rates.$To) | Add-Member -NotePropertyName Currency -NotePropertyValue $To -PassThru
             }
             else {
                 Write-Error "Could not convert crypto currency."

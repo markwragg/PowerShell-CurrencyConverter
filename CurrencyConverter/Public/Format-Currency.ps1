@@ -94,6 +94,8 @@
     )
 
     process {
+        $Value = ConvertTo-ExactDecimal $Value
+
         $currencySymbols = @{
             'AED'   = 'د.إ'
             'AFN'   = '؋'

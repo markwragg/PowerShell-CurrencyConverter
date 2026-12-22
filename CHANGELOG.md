@@ -7,6 +7,7 @@
 * Fixed `Watch-ExchangeRate` comparing crypto currency rates to thresholds as text, which could trigger incorrectly. `Get-CryptoExchangeRate -To` now returns a number instead of a string.
 * Fixed `Get-ExchangeRate` and `Get-CryptoExchangeRate` returning the previous currency's rates when retrieving a currency from the pipeline failed.
 * Fixed cached rates expiring at the wrong time for users outside of UTC.
+* Fixed extra digits in converted values on PowerShell 7.7, e.g. 79.000000000000003552713678800 instead of 79.00. This could also cause `Format-Currency` to round incorrectly.
 * `Convert-CryptoCurrency` and `Get-CryptoExchangeRate` now accept all of the non-crypto currencies that the CoinBase API supports, rather than only USD, EUR and GBP.
 * Exchange rates are now cached under `~/.currencyconverter/cache` instead of the module's folder, so that caching works when that folder isn't writable. If rates can't be cached, a warning is now returned instead of an error.
 

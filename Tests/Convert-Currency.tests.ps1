@@ -4,6 +4,7 @@ Describe 'Convert-Currency' {
         . $PSScriptRoot/../CurrencyConverter/Public/Convert-Currency.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/ConvertFrom-UnixTime.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyDefaultValue.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/ConvertTo-ExactDecimal.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyCachePath.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Read-RateCache.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Write-RateCache.ps1
@@ -80,7 +81,7 @@ Describe 'Convert-Currency' {
             Mock Test-Path { $true }
 
             $result = 100 | Convert-Currency -From GBP -To USD
-            $result | Should -Be 126.655200
+            $result | Should -Be 126.655200d
 
             Should -Invoke Get-Content -Exactly 1
             Should -Not -Invoke Invoke-RestMethod
@@ -92,7 +93,7 @@ Describe 'Convert-Currency' {
             Mock Test-Path { $false }
 
             $result = 100 | Convert-Currency -From GBP -To USD
-            $result | Should -Be 126.655200
+            $result | Should -Be 126.655200d
 
             Should -Not -Invoke Get-Content
             Should -Invoke Invoke-RestMethod -Exactly 1
@@ -125,7 +126,7 @@ Describe 'Convert-Currency' {
             }
 
             $result = 100 | Convert-Currency -From GBP -To USD
-            $result | Should -Be 126.655200
+            $result | Should -Be 126.655200d
 
             Should -Not -Invoke Get-Content
             Should -Invoke Invoke-RestMethod -Exactly 1
@@ -214,7 +215,7 @@ Describe 'Convert-Currency' {
             Mock Test-Path { $false }
 
             $result = 100 | Convert-Currency -From GBP -To USD -ApiKey 12345abcdef
-            $result | Should -Be 126.655200
+            $result | Should -Be 126.655200d
 
             Should -Not -Invoke Get-Content
             Should -Invoke Invoke-RestMethod -Exactly 1
@@ -249,7 +250,7 @@ Describe 'Convert-Currency' {
             }
 
             $result = 100 | Convert-Currency
-            $result | Should -Be 126.655200
+            $result | Should -Be 126.655200d
         }
 
         It 'Returns an error if no -From/-To is specified and no default is saved' {
@@ -291,7 +292,7 @@ Describe 'Convert-Currency' {
             }
 
             $result = 100 | Convert-Currency -From GBP -To USD -Date '2024-01-15' -ApiKey 12345abcdef
-            $result | Should -Be 126.6552
+            $result | Should -Be 126.6552d
 
             Should -Invoke Invoke-RestMethod -Exactly 1 -ParameterFilter { $Uri -like '*history/GBP/2024/1/15*' }
             Should -Invoke Out-File -Exactly 1
@@ -317,7 +318,7 @@ Describe 'Convert-Currency' {
             }
 
             $result = 100 | Convert-Currency -From GBP -To USD -Date '2024-01-15' -ApiKey 12345abcdef
-            $result | Should -Be 126.6552
+            $result | Should -Be 126.6552d
 
             Should -Invoke Get-Content -Exactly 1
             Should -Not -Invoke Invoke-RestMethod

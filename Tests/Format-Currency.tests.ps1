@@ -6,6 +6,7 @@
         . $PSScriptRoot/../CurrencyConverter/Public/Convert-CryptoCurrency.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/ConvertFrom-UnixTime.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyDefaultValue.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/ConvertTo-ExactDecimal.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyCachePath.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Read-RateCache.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Write-RateCache.ps1
@@ -50,6 +51,14 @@
 
             $result = Format-Currency -Currency 'USD' -Value 1234.5678 -Decimals 3
             $result | Should -Be '$1,234.568'
+        }
+    }
+
+    Context 'When the value is exactly halfway between two results' {
+
+        It 'Rounds away from zero' {
+
+            Format-Currency -Currency 'USD' -Value 2.675 | Should -Be '$2.68'
         }
     }
 

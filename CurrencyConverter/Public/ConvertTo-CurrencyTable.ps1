@@ -90,6 +90,8 @@ function ConvertTo-CurrencyTable {
     )
 
     process {
+        $Value = ConvertTo-ExactDecimal $Value
+
         if (-not $From) {
             Write-Error "A -From currency is required. Specify it explicitly, or save a default with Set-CurrencyDefault -From."
             return
