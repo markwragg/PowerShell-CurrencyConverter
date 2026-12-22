@@ -6,10 +6,19 @@
         . $PSScriptRoot/../CurrencyConverter/Public/Convert-CryptoCurrency.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/ConvertFrom-UnixTime.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyDefaultValue.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/ConvertTo-ExactDecimal.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyCachePath.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Read-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Write-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-FiatRateData.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CryptoRateData.ps1
 
         # Pretend no defaults are saved, so these tests aren't affected by real preferences saved on the
         # machine running them (Get-CurrencyDefaultValue would otherwise read $HOME/.currencyconverter).
         Mock Get-CurrencyDefaultValue { $Value }
+
+        # Keep the cache out of the real user profile.
+        Mock Get-CurrencyCachePath { Join-Path $TestDrive "cache/$Name.json" }
     }
 
     Context 'When given a valid currency and value' {
@@ -42,6 +51,14 @@
 
             $result = Format-Currency -Currency 'USD' -Value 1234.5678 -Decimals 3
             $result | Should -Be '$1,234.568'
+        }
+    }
+
+    Context 'When the value is exactly halfway between two results' {
+
+        It 'Rounds away from zero' {
+
+            Format-Currency -Currency 'USD' -Value 2.675 | Should -Be '$2.68'
         }
     }
 
@@ -113,6 +130,36 @@
 
             $result = Convert-CryptoCurrency -Value 1 -From BTC -To ETH | Format-Currency -Decimals 7
             $result | Should -Be 'Ξ21.4961307'
+        }
+    }
+
+    Context 'When converting with -ConvertTo' {
+
+        BeforeAll {
+            Mock Invoke-RestMethod {
+                [pscustomobject]@{ data = [pscustomobject]@{ rates = [pscustomobject]@{ GBP = '70000.5'; BTC = '0.0000001' } } }
+            } -ParameterFilter { $Uri -like '*coinbase*' }
+            Mock Test-Path { $false }
+            Mock Out-File
+        }
+
+        It 'Converts from a crypto currency to a non-crypto currency' {
+
+            1 | Format-Currency -Currency BTC -ConvertTo GBP | Should -Be '£70,000.50'
+        }
+
+        It 'Converts from a non-crypto currency other than USD, EUR or GBP to a crypto currency' {
+
+            1000 | Format-Currency -Currency JPY -ConvertTo BTC -Decimals 4 | Should -Be '₿0.0001'
+        }
+
+        It 'Returns only an error when the rates cannot be retrieved' {
+
+            Mock Invoke-RestMethod { throw 'some failure' }
+
+            $result = 100 | Format-Currency -Currency USD -ConvertTo GBP -ErrorAction SilentlyContinue -ErrorVariable ConversionError
+            $result | Should -BeNullOrEmpty
+            $ConversionError | Should -Not -BeNullOrEmpty
         }
     }
 }

@@ -3,10 +3,20 @@ Describe 'Convert-CryptoCurrency' {
     BeforeAll {
         . $PSScriptRoot/../CurrencyConverter/Public/Convert-CryptoCurrency.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyDefaultValue.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/ConvertTo-ExactDecimal.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyCachePath.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Read-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Write-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-FiatRateData.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CryptoRateData.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/ConvertFrom-UnixTime.ps1
 
         # Pretend no defaults are saved, so these tests aren't affected by real preferences saved on the
         # machine running them (Get-CurrencyDefaultValue would otherwise read $HOME/.currencyconverter).
         Mock Get-CurrencyDefaultValue { $Value }
+
+        # Keep the cache out of the real user profile.
+        Mock Get-CurrencyCachePath { Join-Path $TestDrive "cache/$Name.json" }
 
         Mock Invoke-RestMethod {
             [pscustomobject]@{
@@ -61,7 +71,7 @@ Describe 'Convert-CryptoCurrency' {
             Mock Test-Path { $true }
 
             $result = 100 | Convert-CryptoCurrency -From BTC -To ABT
-            $result | Should -Be 1598730.0371124100
+            $result | Should -Be 1598730.0371124100d
 
             Should -Invoke Get-Content -Exactly 1
             Should -Not -Invoke Invoke-RestMethod
@@ -73,7 +83,7 @@ Describe 'Convert-CryptoCurrency' {
             Mock Test-Path { $false }
 
             $result = 100 | Convert-CryptoCurrency -From BTC -To ABT
-            $result | Should -Be 1598730.0371124100
+            $result | Should -Be 1598730.0371124100d
 
             Should -Not -Invoke Get-Content
             Should -Invoke Invoke-RestMethod -Exactly 1
@@ -85,7 +95,7 @@ Describe 'Convert-CryptoCurrency' {
             Mock Test-Path { $false }
 
             $result = 100 | Convert-CryptoCurrency -From BTC -To ABT -CacheSeconds 60
-            $result | Should -Be 1598730.0371124100
+            $result | Should -Be 1598730.0371124100d
 
             Should -Not -Invoke Get-Content
             Should -Invoke Invoke-RestMethod -Exactly 1
@@ -110,7 +120,7 @@ Describe 'Convert-CryptoCurrency' {
             }
 
             $result = 100 | Convert-CryptoCurrency -From BTC -To ABT -CacheSeconds 60
-            $result | Should -Be 1598730.0371124100
+            $result | Should -Be 1598730.0371124100d
 
             Should -Not -Invoke Get-Content
             Should -Invoke Invoke-RestMethod -Exactly 1
@@ -185,7 +195,7 @@ Describe 'Convert-CryptoCurrency' {
             }
 
             $result = 100 | Convert-CryptoCurrency
-            $result | Should -Be 1598730.0371124100
+            $result | Should -Be 1598730.0371124100d
         }
 
         It 'Returns an error if no -From/-To is specified and no default is saved' {

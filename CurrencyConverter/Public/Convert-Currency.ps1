@@ -90,6 +90,8 @@
     )
 
     process {
+        $Value = ConvertTo-ExactDecimal $Value
+
         if (-not $From -or -not $To) {
             Write-Error "A -From and -To currency are required. Specify them explicitly, or save defaults with Set-CurrencyDefault."
             return
@@ -104,49 +106,11 @@
             $Value | Add-Member -NotePropertyName Currency -NotePropertyValue $To -PassThru
         }
         else {
-            if ($Date) {
-                $DateStamp = $Date.ToString('yyyy-MM-dd')
-                $Cached = Join-Path $PSScriptRoot "${From}_${DateStamp}v6.json"
-                $APIUrl = "https://v6.exchangerate-api.com/v6/${APIKey}/history/${From}/$($Date.Year)/$($Date.Month)/$($Date.Day)"
-                $RateStr = 'conversion_rates'
-            }
-            elseif ($APIKey) {
-                $Cached = Join-Path $PSScriptRoot "${From}v6.json"
-                $APIUrl = "https://v6.exchangerate-api.com/v6/${APIKey}/latest/${From}"
-                $RateStr = 'conversion_rates'
-            }
-            else {
-                $Cached = Join-Path $PSScriptRoot "${From}.json"
-                $APIUrl = "https://open.er-api.com/v6/latest/${From}"
-                $RateStr = 'rates'
-            }
-
-            $isCached = Test-Path $Cached
-
-            if ($isCached) {
-                $ExchangeRates = Get-Content $Cached | ConvertFrom-Json
-            }
-
-            # Historical rates for a given date never change, so once cached they don't need to be refreshed.
-            $NeedsRefresh = if ($Date) {
-                -not $isCached
-            }
-            else {
-                -not $isCached -or ((Get-Date) -gt ($ExchangeRates.time_next_update_unix | ConvertFrom-UnixTime))
-            }
-
-            if ($NeedsRefresh) {
-                try {
-                    $ExchangeRates = Invoke-RestMethod $APIUrl -ErrorAction Stop
-                    $ExchangeRates | ConvertTo-Json | Out-File $Cached -Force
-                }
-                catch {
-                    Write-Error $_
-                }
-            }
+            $ExchangeRates = Get-FiatRateData -Currency $From -APIKey $APIKey -Date $Date
+            $RateStr = if ($APIKey) { 'conversion_rates' } else { 'rates' }
 
             if ($ExchangeRates.$RateStr.$To) {
-                $Value * $ExchangeRates.$RateStr.$To | Add-Member -NotePropertyName Currency -NotePropertyValue $To -PassThru
+                $Value * (ConvertTo-ExactDecimal $ExchangeRates.$RateStr.$To) | Add-Member -NotePropertyName Currency -NotePropertyValue $To -PassThru
             }
             else {
                 Write-Error "Could not convert currency."

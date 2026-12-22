@@ -4,10 +4,18 @@ Describe 'Get-ExchangeRate' {
         . $PSScriptRoot/../CurrencyConverter/Public/Get-ExchangeRate.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/ConvertFrom-UnixTime.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyDefaultValue.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyCachePath.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Read-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Write-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-FiatRateData.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CryptoRateData.ps1
 
         # Pretend no defaults are saved, so these tests aren't affected by real preferences saved on the
         # machine running them (Get-CurrencyDefaultValue would otherwise read $HOME/.currencyconverter).
         Mock Get-CurrencyDefaultValue { $Value }
+
+        # Keep the cache out of the real user profile.
+        Mock Get-CurrencyCachePath { Join-Path $TestDrive "cache/$Name.json" }
 
         Mock Invoke-RestMethod {
             [pscustomobject]@{
@@ -348,6 +356,55 @@ Describe 'Get-ExchangeRate' {
             Should -Invoke Get-Content -Exactly 1
             Should -Not -Invoke Invoke-RestMethod
             Should -Not -Invoke Out-File
+        }
+    }
+
+    Context 'When retrieving one of several currencies from the pipeline fails' {
+
+        It 'Does not return the rates of the previous currency' {
+
+            Mock Test-Path { $false }
+            Mock Invoke-RestMethod { throw 'some failure' } -ParameterFilter { $Uri -like '*/USD' }
+
+            $result = @('GBP', 'USD' | Get-ExchangeRate -ErrorAction SilentlyContinue)
+            $result.Count | Should -Be 1
+            $result[0].base_code | Should -Be 'GBP'
+        }
+    }
+
+    Context 'Caching' {
+
+        It 'Uses <Expected> API request(s) for two calls when the cached rates expire in <Minutes> minutes' -ForEach @(
+            @{ Minutes = 5; Expected = 1 }
+            @{ Minutes = -5; Expected = 2 }
+        ) {
+            # Uses real files, under $TestDrive.
+            Mock Get-CurrencyCachePath { Join-Path $TestDrive "expiry$Minutes/$Name.json" }
+            Mock Get-Content { [System.IO.File]::ReadAllText($Path) }
+            Mock Out-File { [System.IO.File]::WriteAllText($FilePath, ($InputObject -join "`n")) }
+            Mock Invoke-RestMethod {
+                [pscustomobject]@{
+                    time_next_update_unix = [DateTimeOffset]::UtcNow.AddMinutes($Minutes).ToUnixTimeSeconds()
+                    rates                 = [pscustomobject]@{ USD = 1.25 }
+                }
+            }
+
+            1..2 | ForEach-Object { Get-ExchangeRate -From GBP -To USD | Should -Be 1.25 }
+
+            Should -Invoke Invoke-RestMethod -Exactly $Expected
+        }
+
+        It 'Still returns the rate, with a warning, if it cannot be cached' {
+
+            Mock Test-Path { $false }
+            Mock New-Item
+            Mock Out-File { throw 'access denied' }
+            Mock Write-Error
+
+            $result = Get-ExchangeRate -From GBP -To USD -WarningAction SilentlyContinue -WarningVariable CacheWarning
+            $result | Should -Be 1.266552
+            $CacheWarning | Should -Not -BeNullOrEmpty
+            Should -Not -Invoke Write-Error
         }
     }
 }

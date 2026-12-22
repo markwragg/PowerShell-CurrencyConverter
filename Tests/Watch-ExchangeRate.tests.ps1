@@ -6,10 +6,18 @@ Describe 'Watch-ExchangeRate' {
         . $PSScriptRoot/../CurrencyConverter/Public/Get-CryptoExchangeRate.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/ConvertFrom-UnixTime.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyDefaultValue.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyCachePath.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Read-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Write-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-FiatRateData.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CryptoRateData.ps1
 
         # Pretend no defaults are saved, so these tests aren't affected by real preferences saved on the
         # machine running them (Get-CurrencyDefaultValue would otherwise read $HOME/.currencyconverter).
         Mock Get-CurrencyDefaultValue { $Value }
+
+        # Keep the cache out of the real user profile.
+        Mock Get-CurrencyCachePath { Join-Path $TestDrive "cache/$Name.json" }
 
         Mock Start-Sleep
     }
@@ -131,6 +139,28 @@ Describe 'Watch-ExchangeRate' {
             $Result | Should -BeNullOrEmpty
             Should -Invoke Write-Error
             Should -Not -Invoke Get-ExchangeRate
+        }
+    }
+
+    Context 'Comparing crypto currency rates returned by the API as strings' {
+
+        BeforeAll {
+            Mock Invoke-RestMethod {
+                [pscustomobject]@{ data = [pscustomobject]@{ rates = [pscustomobject]@{ USD = '95000.5' } } }
+            }
+            Mock Test-Path { $false }
+        }
+
+        It 'Does not trigger -AboveThreshold when the rate is numerically below it' {
+
+            $Result = Watch-ExchangeRate -From BTC -To USD -AboveThreshold 100000 -MaxIterations 1
+            $Result.Triggered | Should -BeFalse
+        }
+
+        It 'Triggers -BelowThreshold when the rate is numerically below it' {
+
+            $Result = Watch-ExchangeRate -From BTC -To USD -BelowThreshold 100000 -MaxIterations 1
+            $Result.Triggered | Should -BeTrue
         }
     }
 }

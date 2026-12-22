@@ -94,6 +94,8 @@
     )
 
     process {
+        $Value = ConvertTo-ExactDecimal $Value
+
         $currencySymbols = @{
             'AED'   = 'د.إ'
             'AFN'   = '؋'
@@ -286,13 +288,24 @@
         }
 
         if ($ConvertTo) {
-            if ($ConvertTo -in 'BTC','ETH','USDT','ADA','XRP','SOL','DOT','DOGE','DAI','LTC','ALGO','BCH','OMI','ICP','ETC','XMR','XTZ','MIOTA','EOS','BSV','MKR','ZEC','DASH','XNO','REP','STEEM') {
-                $Value = $Value | Convert-CryptoCurrency -From $Currency -To $ConvertTo
+            $CryptoCurrency = 'BTC', 'ETH', 'USDT', 'ADA', 'XRP', 'SOL', 'DOT', 'DOGE', 'DAI', 'LTC', 'ALGO', 'BCH', 'OMI', 'ICP', 'ETC', 'XMR', 'XTZ', 'MIOTA', 'EOS', 'BSV', 'MKR', 'ZEC', 'DASH', 'XNO', 'REP', 'STEEM'
+
+            # Reset for each value, as it's left unassigned if the conversion rejects either currency.
+            $ConvertedValue = $null
+
+            if ($Currency -in $CryptoCurrency -or $ConvertTo -in $CryptoCurrency) {
+                $ConvertedValue = $Value | Convert-CryptoCurrency -From $Currency -To $ConvertTo
             }
             else {
-                $Value = $Value | Convert-Currency -From $Currency -To $ConvertTo
+                $ConvertedValue = $Value | Convert-Currency -From $Currency -To $ConvertTo
             }
-            
+
+            # The conversion has already written an error. Don't format a value that wasn't converted.
+            if ($null -eq $ConvertedValue) {
+                return
+            }
+
+            $Value = $ConvertedValue
             $Currency = $ConvertTo
         }
 

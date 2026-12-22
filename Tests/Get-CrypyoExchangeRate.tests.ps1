@@ -3,10 +3,19 @@ Describe 'Get-CryptoExchangeRate' {
     BeforeAll {
         . $PSScriptRoot/../CurrencyConverter/Public/Get-CryptoExchangeRate.ps1
         . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyDefaultValue.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CurrencyCachePath.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Read-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Write-RateCache.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-FiatRateData.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/Get-CryptoRateData.ps1
+        . $PSScriptRoot/../CurrencyConverter/Private/ConvertFrom-UnixTime.ps1
 
         # Pretend no defaults are saved, so these tests aren't affected by real preferences saved on the
         # machine running them (Get-CurrencyDefaultValue would otherwise read $HOME/.currencyconverter).
         Mock Get-CurrencyDefaultValue { $Value }
+
+        # Keep the cache out of the real user profile.
+        Mock Get-CurrencyCachePath { Join-Path $TestDrive "cache/$Name.json" }
 
         Mock Invoke-RestMethod {
             [pscustomobject]@{
@@ -231,5 +240,21 @@ Describe 'Get-CryptoExchangeRate' {
         $result | Should -BeNullOrEmpty
 
         Should -Invoke Write-Error
+    }
+
+    It 'Returns the rate as a number when the API returns it as a string' {
+
+        Mock Test-Path { $true }
+
+        Get-CryptoExchangeRate -From BTC -To ABT | Should -BeOfType [double]
+    }
+
+    It 'Does not return the rates of the previous currency when one from the pipeline fails' {
+
+        Mock Test-Path { $false }
+        Mock Invoke-RestMethod { throw 'some failure' } -ParameterFilter { $Uri -like '*=ETH' }
+
+        $result = @('BTC', 'ETH' | Get-CryptoExchangeRate -ErrorAction SilentlyContinue)
+        $result.Count | Should -Be 1
     }
 }
